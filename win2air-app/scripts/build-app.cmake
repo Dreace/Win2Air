@@ -172,6 +172,7 @@ foreach(path IN LISTS payload_files)
   # ML initialization is disabled in both the native app and Charts. Older
   # output directories can still contain these optional SDK runtime assets.
   if(NOT path MATCHES "\\.(pdb|ilk|lib|exp)$" AND
+     NOT path MATCHES "^gui-state/" AND NOT path STREQUAL "playback-smoke.json" AND
      NOT path MATCHES "(^|/)(onnxruntime|DirectML|Microsoft\\.Windows\\.AI\\.MachineLearning)\\.dll$")
     get_filename_component(relative_dir "${path}" DIRECTORY)
     file(COPY "${BIN_ROOT}/${path}" DESTINATION "${PAYLOAD}/${relative_dir}")
@@ -191,6 +192,7 @@ endforeach()
 configure_file("${APP_ROOT}/packaging/Package.appxmanifest" "${PAYLOAD}/AppxManifest.xml" @ONLY)
 file(COPY "${APP_ROOT}/resources/Assets" DESTINATION "${PAYLOAD}")
 set(TEST_EXE "${APP_ROOT}/out/tests/${CONFIGURATION}/Win2Air.Tests.exe")
+execute_process(COMMAND "${TEST_EXE}" --native-component "${PAYLOAD}/Win2Air.Charts.dll" COMMAND_ERROR_IS_FATAL ANY)
 execute_process(COMMAND "${TEST_EXE}" --assets "${PAYLOAD}/Assets" COMMAND_ERROR_IS_FATAL ANY)
 if(EXISTS "${SDK_DLL}")
   file(COPY "${SDK_DLL}" DESTINATION "${PAYLOAD}")

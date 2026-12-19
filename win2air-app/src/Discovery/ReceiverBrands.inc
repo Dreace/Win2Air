@@ -24,6 +24,8 @@
 {"bluesound", "Bluesound"},
 {"lenbrook", "Bluesound"},
 {"bose", "Bose"},
+{"belkin", "Belkin"},
+{"soundform", "Belkin"},
 {"jbl", "JBL"},
 {"bang & olufsen", "Bang & Olufsen"},
 {"bang and olufsen", "Bang & Olufsen"},
@@ -57,4 +59,3 @@
 {"vssl", "VSSL"},
 {"revox", "Revox"},
 {"primare", "Primare"},
-{"heos", "Marantz / Denon HEOS"},

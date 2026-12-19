@@ -38,6 +38,20 @@ void TestSettingsAccessibility(wchar_t const* directory) {
           "Manual receiver ports accept whole values and reject empty or "
           "fractional input");
   auto root = std::filesystem::path(directory);
+  std::map<std::wstring, std::wstring> popup_colors;
+  for (auto const& node : Xml(root / L"resources/ThemeResources.xaml")
+                              .GetElementsByTagName(L"SolidColorBrush")) {
+    auto brush = node.as<winrt::Windows::Data::Xml::Dom::XmlElement>();
+    if (brush.GetAttribute(L"x:Key") != L"ComboBoxDropDownBackground") continue;
+    auto theme = brush.ParentNode()
+                     .as<winrt::Windows::Data::Xml::Dom::XmlElement>()
+                     .GetAttribute(L"x:Key");
+    popup_colors.emplace(theme.c_str(), brush.GetAttribute(L"Color").c_str());
+  }
+  Require(popup_colors[L"Light"] == L"{ThemeResource SolidBackgroundFillColorTertiary}" &&
+              popup_colors[L"Dark"] == L"{ThemeResource SolidBackgroundFillColorTertiary}" &&
+              popup_colors[L"HighContrast"] == L"{ThemeResource SystemColorWindowColor}",
+          "Dropdowns use a solid, theme-specific background");
   bool custom_budget_found{};
   bool custom_value_found{};
   bool standby_disconnect_found{};
@@ -342,10 +356,10 @@ void TestSettingsAccessibility(wchar_t const* directory) {
   discovered.manual_endpoint =
       ReceiverEndpoint{"living.local", "192.168.1.117", 7000};
   Require(
-      ReceiverDetail(discovered) == "HomePod mini（第一代） | 192.168.1.117",
+      ReceiverDetail(discovered) == "HomePod mini | 192.168.1.117",
       "AudioAccessory5,1 is shown as HomePod mini in Chinese");
   discovered.model = "AudioAccessory6,1";
-  Require(ReceiverDetail(discovered) == "HomePod（第二代） | 192.168.1.117",
+  Require(ReceiverDetail(discovered) == "HomePod（第 2 代） | 192.168.1.117",
           "AudioAccessory6,1 uses the Chinese HomePod generation name");
   resource_language = "en-US";
   Require(
@@ -353,12 +367,12 @@ void TestSettingsAccessibility(wchar_t const* directory) {
       "AudioAccessory6,1 uses the English HomePod generation name");
   discovered.model = "AudioAccessory5,1";
   Require(ReceiverDetail(discovered) ==
-              "HomePod mini (1st generation) | 192.168.1.117",
+              "HomePod mini | 192.168.1.117",
           "AudioAccessory5,1 is shown as HomePod mini in English");
   discovered.model = "Mac14,10";
   Require(ReceiverDetail(discovered) ==
               "MacBook Pro (16-inch, 2023) | 192.168.1.117",
-          "MacBook receiver details omit chip and variant information");
+          "MacBook receiver details use the official localized model name");
   resource_language = "zh-CN";
   Require(ReceiverDetail(discovered) ==
               "MacBook Pro（16 英寸，2023 年） | 192.168.1.117",

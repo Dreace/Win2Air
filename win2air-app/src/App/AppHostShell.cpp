@@ -78,15 +78,18 @@ void AppHost::BuildShell(bool packaged) {
       });
   HWND owner{};
   winrt::check_hresult(window.as<IWindowNative>()->get_WindowHandle(&owner));
+  startup_operation = "Create statistics page and native charts";
   statistics = std::make_unique<StatisticsPage>(
       *streaming, xaml_root / L"StatisticsPage.xaml", owner);
   statistics_page = statistics->Content();
+  startup_operation = "Create settings page";
   preferences = std::make_unique<SettingsPage>(
       *streaming, xaml_root / L"SettingsPage.xaml", settings_draft);
   settings_page = preferences->Content();
   settings_page.FindName(L"ReceiverManagementContent")
       .as<ContentControl>()
       .Content(devices->Content());
+  startup_operation = "Create streaming settings page";
   streaming_settings = std::make_unique<StreamingSettings>(
       *streaming, xaml_root / L"StreamingSettings.xaml", streaming_draft);
   settings_page.FindName(L"StreamingSettingsContent")
@@ -99,6 +102,7 @@ void AppHost::BuildShell(bool packaged) {
   auto setting = [this](wchar_t const* name) {
     return settings_page.FindName(name).as<ToggleSwitch>();
   };
+  startup_operation = "Initialize startup registration";
   startup = std::make_unique<StartupService>(NativeStartupBackend(packaged));
   startup_pending.emplace(startup->Query());
   setting(L"StartupEnabled").Toggled([this, setting](auto const&, auto const&) {

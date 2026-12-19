@@ -39,6 +39,7 @@ compile_commands.json
 /specs/
 /*.md
 !/README.md
+!/README.*.md
 !/LICENSE.md
 !/CONTRIBUTING.md
 !/SECURITY.md

@@ -20,8 +20,14 @@
     <Exec WorkingDirectory="$(Win2AirSenderRoot)" Condition="!Exists('$(Win2AirSenderRoot)out\$(Win2AirSenderPreset)\CMakeCache.txt')" Command="&quot;$(Win2AirCMake)&quot; --preset $(Win2AirSenderPreset) -DCMAKE_MAKE_PROGRAM=&quot;$(Win2AirNinja)&quot; $(Win2AirDependencyArgument)" />
     <Exec WorkingDirectory="$(Win2AirSenderRoot)" Command="&quot;$(Win2AirCMake)&quot; --build --preset $(Win2AirSenderPreset) --target airplay2_sender_shared --parallel 4" />
   </Target>
-  <!-- F5 uses the same unpackaged resources as the command-line build. This mode never calls MSBuild again. -->
-  <Target Name="PrepareWin2AirRun" AfterTargets="Build" Condition="'$(DesignTimeBuild)'!='true'">
+  <Target Name="PublishWin2AirCharts" Condition="'$(DesignTimeBuild)'!='true'">
+    <PropertyGroup><Win2AirChartsPublishDir>$(Win2AirRoot)out\charts\$(Configuration)\</Win2AirChartsPublishDir></PropertyGroup>
+    <Exec Command="dotnet publish &quot;$(Win2AirRoot)Charts\Win2Air.Charts.csproj&quot; -c $(Configuration) -r win-x64 -p:Platform=x64 -p:NuGetAudit=false --no-restore -o &quot;$(Win2AirChartsPublishDir).&quot;" />
+    <ItemGroup><Win2AirChartAsset Include="$(Win2AirChartsPublishDir)**\*" Exclude="$(Win2AirChartsPublishDir)**\*.pdb;$(Win2AirChartsPublishDir)**\*.lib;$(Win2AirChartsPublishDir)**\*.exp" /></ItemGroup>
+    <Copy SourceFiles="@(Win2AirChartAsset)" DestinationFiles="@(Win2AirChartAsset->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+  </Target>
+  <!-- Publish the chart's native activation server before preparing F5 and package resources. -->
+  <Target Name="PrepareWin2AirRun" AfterTargets="Build" DependsOnTargets="PublishWin2AirCharts" Condition="'$(DesignTimeBuild)'!='true'">
     <Exec Command="&quot;$(Win2AirCMake)&quot; -DPREPARE_ONLY=ON -DCONFIGURATION=$(Configuration) -DSDK_DLL=&quot;$(Win2AirSenderRoot)out\$(Win2AirSenderPreset)\airplay2_sender.dll&quot; -DSDK_TOOLS=&quot;$(Win2AirSdkTools)&quot; -P &quot;$(Win2AirRoot)scripts\build-app.cmake&quot;" />
   </Target>
 </Project>

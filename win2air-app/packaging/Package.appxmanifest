@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap7="http://schemas.microsoft.com/appx/manifest/uap/windows10/7" xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap uap7 desktop rescap">
-  <Identity Name="@PACKAGE_IDENTITY_NAME@" Publisher="@PACKAGE_IDENTITY_PUBLISHER@" Version="0.1.1.0" ProcessorArchitecture="x64" />
+  <Identity Name="@PACKAGE_IDENTITY_NAME@" Publisher="@PACKAGE_IDENTITY_PUBLISHER@" Version="0.1.2.0" ProcessorArchitecture="x64" />
   <Properties><DisplayName>Win2Air</DisplayName><PublisherDisplayName>@PACKAGE_PUBLISHER_DISPLAY_NAME@</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
   <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19045.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
   <Resources><Resource Language="en-US" /><Resource Language="zh-CN" /></Resources>
@@ -15,7 +15,7 @@
   <Extensions>
     <Extension Category="windows.activatableClass.inProcessServer">
       <InProcessServer>
-        <Path>WinRT.Host.dll</Path>
+        <Path>Win2Air.Charts.dll</Path>
         <ActivatableClass ActivatableClassId="Win2Air.Charts.TelemetryChart" ThreadingModel="both" />
         <ActivatableClass ActivatableClassId="Win2Air.Charts.Win2Air_Charts_XamlTypeInfo.XamlMetaDataProvider" ThreadingModel="both" />
       </InProcessServer>

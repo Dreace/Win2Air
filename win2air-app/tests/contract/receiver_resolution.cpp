@@ -7,14 +7,71 @@
 #include "test_support.h"
 using namespace Win2Air;
 void TestReceiverResolution() {
-  Require(ProductName("Mac14,10", true) == "MacBook Pro（16 英寸，2023 年）" &&
-              ProductName("Mac15,10", false) == "MacBook Pro (14-inch, 2023)" &&
-              ProductName("MacBookAir10,1", false) ==
-                  "MacBook Air (13-inch, 2020)" &&
-              ProductName("MacBookPro15,2", true) ==
-                  "MacBook Pro（13 英寸，2018/2019 年）",
-          "MacBook labels keep family, display size and year without hardware "
-          "configuration details");
+  struct OfficialName {
+    char const* id;
+    char const* en;
+    char const* zh;
+  };
+  for (auto const& name : {
+           OfficialName{"AudioAccessory5,1", "HomePod mini", "HomePod mini"},
+           OfficialName{"AudioAccessorySingle5,1", "HomePod mini",
+                        "HomePod mini"},
+           OfficialName{"AudioAccessory11,1", "HomePod mini 2",
+                        "HomePod mini 2"},
+           OfficialName{"AudioAccessory1,1", "HomePod (1st generation)",
+                        "HomePod（第 1 代）"},
+           OfficialName{"AudioAccessory1,2", "HomePod (1st generation)",
+                        "HomePod（第 1 代）"},
+           OfficialName{"AudioAccessory6,1", "HomePod (2nd generation)",
+                        "HomePod（第 2 代）"},
+           OfficialName{"AppleTV5,3", "Apple TV HD", "Apple TV HD"},
+           OfficialName{"AppleTV3,2", "Apple TV (3rd generation)",
+                        "Apple TV（第 3 代）"},
+           OfficialName{"AppleTV11,1", "Apple TV 4K (2nd generation)",
+                        "Apple TV 4K（第 2 代）"},
+           OfficialName{"AppleTV18,1", "Apple TV 4K (4th generation)",
+                        "Apple TV 4K（第 4 代）"},
+           OfficialName{"AirPort Express A1392",
+                        "AirPort Express 802.11n (2nd Generation)",
+                        "AirPort Express 802.11n（第 2 代）"},
+           OfficialName{"HomeAccessory17,1", "Apple HomeView",
+                        "Apple HomeView"},
+           OfficialName{"HomeAccessory17,2", "Apple HomeView (Wall Mounted)",
+                        "Apple HomeView (Wall Mounted)"},
+           OfficialName{"RealityDevice14,1", "Apple Vision Pro (M2)",
+                        "Apple Vision Pro (M2)"},
+           OfficialName{"RealityDevice17,1", "Apple Vision Pro (M5)",
+                        "Apple Vision Pro (M5)"},
+           OfficialName{"Mac14,10", "MacBook Pro (16-inch, 2023)",
+                        "MacBook Pro（16 英寸，2023 年）"},
+           OfficialName{"Mac15,10", "MacBook Pro (14-inch, Nov 2023)",
+                        "MacBook Pro（14 英寸，2023 年 11 月）"},
+           OfficialName{"MacBookAir10,1", "MacBook Air (M1, 2020)",
+                        "MacBook Air（M1，2020 年）"},
+           OfficialName{"MacBookPro16,2",
+                        "MacBook Pro (13-inch, 2020, Four Thunderbolt 3 ports)",
+                        "MacBook Pro（13 英寸，2020 年，四个雷雳 3 端口）"},
+           OfficialName{"iMac20,2", "iMac (Retina 5K, 27-inch, 2020)",
+                        "iMac（视网膜 5K 显示屏，27 英寸，2020 年）"},
+           OfficialName{"Mac15,4", "iMac (24-inch, 2023, Two ports)",
+                        "iMac（24 英寸，2023 年，两个端口）"},
+           OfficialName{"Mac13,1", "Mac Studio (2022)",
+                        "Mac Studio（2022 年）"},
+           OfficialName{"Mac16,10", "Mac mini (2024)", "Mac mini（2024 年）"},
+           OfficialName{"Mac17,7", "MacBook Pro (14-inch, M5 Pro or M5 Max)",
+                        "MacBook Pro（14 英寸，M5 Pro 或 M5 Max）"},
+           OfficialName{"Mac17,5", "MacBook Neo", "MacBook Neo"},
+           OfficialName{"MacBookPro15,1", "MacBook Pro", "MacBook Pro"},
+           OfficialName{"MacBookPro15,2", "MacBook Pro", "MacBook Pro"},
+           OfficialName{"Mac14,8", "Mac Pro", "Mac Pro"},
+           OfficialName{"MacPro7,1", "Mac Pro", "Mac Pro"},
+       }) {
+    Require(ProductName(name.id, false) == name.en &&
+                ProductName(name.id, true) == name.zh,
+            (std::string("Apple receiver uses its official localized name: ") +
+             name.id)
+                .c_str());
+  }
   Require(ProductName("", false, "Sonos").empty() &&
               ProductName("   ", false, "Sonos") == "   ",
           "Missing model identifiers never select a manufacturer product");
@@ -32,6 +89,60 @@ void TestReceiverResolution() {
           ProductName("Unknown receiver", true, "Sonos") == "Unknown receiver",
       "Manufacturer aliases retain exact model matching and unknown "
       "identifiers");
+  struct ManufacturerName {
+    char const* manufacturer;
+    char const* id;
+    char const* name;
+  };
+  for (auto const& product : {
+           ManufacturerName{"NAD", "C658", "C 658"},
+           ManufacturerName{"NAD", "CI720", "CI 720"},
+           ManufacturerName{"NAD", "T758v3i", "T 758 V3i"},
+           ManufacturerName{"NAD", "T777 V3", "T 777 V3"},
+           ManufacturerName{"NAD", "M10", "M10"},
+           ManufacturerName{"Bang & Olufsen", "Beoplay A9 (2nd gen.)",
+                            "Beoplay A9 2nd Gen"},
+           ManufacturerName{"B&O", "Beosound 1 (2nd gen.)",
+                            "Beosound 1 2nd Gen"},
+           ManufacturerName{"Naim", "Mu-so (2nd generation)",
+                            "Mu-so 2nd Generation"},
+           ManufacturerName{"Naim", "Mu-so Qb (2nd generation)",
+                            "Mu-so Qb 2nd Generation"},
+           ManufacturerName{"Tivoli Audio", "Model One Digital Gen 2",
+                            "Model One Digital (Gen. 2)"},
+           ManufacturerName{"Tivoli Audio", "Music System Home Gen 2",
+                            "Music System Home (Gen. 2)"},
+           ManufacturerName{"Sonos", "S13", "One (Gen 1)"},
+           ManufacturerName{"Sonos", "S14", "Beam (Gen 1)"},
+           ManufacturerName{"Sonos", "S33", "SYMFONISK Bookshelf (Gen 2)"},
+           ManufacturerName{"Sony", "BRAVIA 7 (XR70)", "BRAVIA 7"},
+           ManufacturerName{"Marantz", "AV 30", "AV 30"},
+           ManufacturerName{"Marantz", "CINEMA 60 SERIES 2",
+                            "CINEMA 60 SERIES 2"},
+           ManufacturerName{"Roku", "Smart Soundbar (2020)",
+                            "Roku Smart Soundbar"},
+           ManufacturerName{"Roku", "Streambar (2020)", "Roku Streambar"},
+           ManufacturerName{"Harman Kardon", "Citation One MKII",
+                            "Citation ONE MKII"},
+           ManufacturerName{"Belkin", "CONNECT Audio Adapter",
+                            "SOUNDFORM CONNECT"},
+           ManufacturerName{"SOUNDFORM", "ELITE Hi-Fi Smart Speaker",
+                            "SOUNDFORM ELITE"},
+           ManufacturerName{"Bose", "Portable Home Speaker",
+                            "Portable Home Speaker"},
+           ManufacturerName{"Yamaha", "XDA-QS5400RK", "XDA-QS5400RK"},
+           ManufacturerName{"WiiM", "WiiM Pro Plus", "WiiM Pro Plus"},
+       }) {
+    Require(
+        ProductName(product.id, false, product.manufacturer) == product.name &&
+            ProductName(product.id, true, product.manufacturer) == product.name,
+        (std::string("Manufacturer product names retain official spelling: ") +
+         product.manufacturer + " / " + product.id)
+            .c_str());
+  }
+  Require(ProductName("C658", true, "Other") == "C658" &&
+              ProductName("Unlisted model", true, "NAD") == "Unlisted model",
+          "Unverified receiver identities retain their advertised model text");
   std::map<std::string, ServiceAnnouncement> pending;
   for (unsigned i = 0; i < 1024; ++i)
     Require(EnqueueAnnouncement(pending, {std::to_string(i), false, 1}) ==

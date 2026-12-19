@@ -43,6 +43,10 @@ int wmain(int argc, wchar_t **argv) {
           "Initialize test apartment");
     if (argc == 3 && std::wstring(argv[1]) == L"--publish-media-fixture") {
       publish_media_fixture(argv[2]);
+    } else if (argc == 3 && std::wstring(argv[1]) == L"--native-component") {
+      require_native_component(argv[2]);
+    } else if (argc == 3 && std::wstring(argv[1]) == L"--standalone-executable") {
+      run_standalone_executable(argv[2]);
     } else if (argc == 3 && std::wstring(argv[1]) == L"--assets") {
       validate_icon(std::filesystem::path(argv[2]) / L"StoreLogo.png", 50);
       validate_icon(std::filesystem::path(argv[2]) / L"Square44x44Logo.png",
@@ -96,7 +100,9 @@ int wmain(int argc, wchar_t **argv) {
       run_executable(argv[2], argv[3], false, true);
     else if (argc == 4 && std::wstring(argv[1]) == L"--store-screenshots")
       run_store_screenshots(argv[2], argv[3]);
-    else if (argc == 4 && std::wstring(argv[1]) == L"--playback-window") {
+    else if (argc == 4 && std::wstring(argv[1]) == L"--startup-window") {
+      run_installed_startup(argv[2], argv[3]);
+    } else if (argc == 4 && std::wstring(argv[1]) == L"--playback-window") {
       require_visible_desktop();
       auto report = std::filesystem::path(argv[3]);
       report.replace_extension(L".json");

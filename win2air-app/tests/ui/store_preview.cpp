@@ -38,12 +38,11 @@ void TestStorePreview() {
           "Store preview uses the language of each store listing");
   resource_language = "zh-CN";
   Require(ReceiverDetail(chinese.receivers.front()) ==
-              "HomePod mini\xef\xbc\x88\xe7\xac\xac\xe4\xb8\x80\xe4\xbb\xa3"
-              "\xef\xbc\x89 | 192.168.1.21",
+              "HomePod mini | 192.168.1.21",
           "The Chinese store preview names the HomePod mini");
   resource_language = "en-US";
   Require(ReceiverDetail(english.receivers.front()) ==
-              "HomePod mini (1st generation) | 192.168.1.21",
+              "HomePod mini | 192.168.1.21",
           "The English store preview names the HomePod mini");
   auto filled = [](PlaybackSnapshot const& preview, HistoryMetric metric) {
     int count = 0;

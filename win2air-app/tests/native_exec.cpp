@@ -40,6 +40,49 @@ using Microsoft::WRL::ComPtr;
 
 #include "native_gui.h"
 
+void require_native_component(std::filesystem::path const &path) {
+  auto module = LoadLibraryExW(path.c_str(), nullptr,
+                              LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR |
+                                  LOAD_LIBRARY_SEARCH_SYSTEM32);
+  if (!module)
+    throw std::runtime_error("Load native chart component failed: " +
+                             std::to_string(GetLastError()));
+  auto activation = GetProcAddress(module, "DllGetActivationFactory");
+  auto unload = GetProcAddress(module, "DllCanUnloadNow");
+  FreeLibrary(module);
+  Require(activation && unload,
+          "Chart component must export native WinRT activation entry points");
+}
+
+void run_standalone_executable(std::filesystem::path const &executable) {
+  require_native_component(executable.parent_path() / L"Win2Air.Charts.dll");
+  auto empty_runtime = executable.parent_path() / L"standalone-test-dotnet";
+  std::filesystem::create_directory(empty_runtime);
+  Require(std::filesystem::is_empty(empty_runtime),
+          "Standalone startup requires an empty .NET search directory");
+  for (auto name : {L"DOTNET_ROOT", L"DOTNET_ROOT_X64"})
+    if (!SetEnvironmentVariableW(name, empty_runtime.c_str()))
+      winrt::throw_last_error();
+  if (!SetEnvironmentVariableW(L"DOTNET_MULTILEVEL_LOOKUP", L"0"))
+    winrt::throw_last_error();
+  run_executable(executable, {}, false, false, true);
+  std::filesystem::remove(empty_runtime);
+}
+
+void run_installed_startup(std::wstring const &aumid,
+                           std::filesystem::path const &report) {
+  if (!report.is_absolute())
+    throw std::runtime_error("Installed startup requires an absolute report path");
+  std::filesystem::remove(report);
+  activate(aumid, L"--validate-playback-ui " + report.wstring());
+  std::ifstream file(report);
+  std::string contents((std::istreambuf_iterator<char>(file)), {});
+  auto state = winrt::Windows::Data::Json::JsonObject::Parse(
+      winrt::to_hstring(contents));
+  Require(state.GetNamedBoolean(L"loaded"),
+          "Installed App must finish loading its full playback shell");
+}
+
 void run_executable(std::filesystem::path const &executable,
                     std::filesystem::path const &screenshot, bool close_early,
                     bool full_flow, bool statistics, bool about, bool tray) {
@@ -165,9 +208,19 @@ void activate(std::wstring const &aumid, std::wstring const &arguments,
     if (GetPackageFullName(process, &length, nullptr) ==
         ERROR_INSUFFICIENT_BUFFER) {
       std::wstring name(length, L'\0');
-      if (GetPackageFullName(process, &length, name.data()) == ERROR_SUCCESS)
-        packaged = name.starts_with(L"Win2Air.Desktop_") &&
-                   name.find(L"_x64__") != std::wstring::npos;
+      if (GetPackageFullName(process, &length, name.data()) == ERROR_SUCCESS) {
+        UINT32 family_length{};
+        if (GetPackageFamilyName(process, &family_length, nullptr) ==
+            ERROR_INSUFFICIENT_BUFFER) {
+          std::wstring family(family_length, L'\0');
+          if (GetPackageFamilyName(process, &family_length, family.data()) ==
+              ERROR_SUCCESS) {
+            family.resize(family_length - 1);
+            packaged = aumid == family + L"!App" &&
+                       name.find(L"_x64__") != std::wstring::npos;
+          }
+        }
+      }
     }
     if (WaitForSingleObject(process, 50) == WAIT_OBJECT_0) break;
   }

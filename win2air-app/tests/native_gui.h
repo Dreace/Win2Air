@@ -33,6 +33,10 @@ void run_executable(std::filesystem::path const &executable,
                     bool close_early = false, bool full_flow = false,
                     bool statistics = false, bool about = false,
                     bool tray = false);
+void require_native_component(std::filesystem::path const &path);
+void run_standalone_executable(std::filesystem::path const &executable);
+void run_installed_startup(std::wstring const &aumid,
+                           std::filesystem::path const &report);
 void activate(std::wstring const &aumid,
               std::wstring const &arguments = L"--smoke-window",
               unsigned timeout = 15,
