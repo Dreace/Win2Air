@@ -251,10 +251,7 @@ bool StreamCoordinator::ApplyVolume(unsigned percent, uint64_t epoch) {
     }
     auto completion = *volume_completion_;
     Checked(completion.result, completion.error);
-    {
-      std::lock_guard lock(mutex_);
-      snapshot_.applied_volume = percent;
-    }
+    applied_volume_ = percent;
     finish();
     return true;
   } catch (...) {

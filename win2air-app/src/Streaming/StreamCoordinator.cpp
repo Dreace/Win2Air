@@ -111,6 +111,7 @@ void StreamCoordinator::Publish() {
   std::lock_guard lock(mutex_);
   snapshot_.session = std::make_shared<SessionSnapshot const>(session_);
   snapshot_.receivers = registry_.Records();
+  snapshot_.applied_volume = applied_volume_;
   snapshot_.local_playback = settings_.settings.local_playback;
   snapshot_.source_config = settings_.settings.audio_source;
   snapshot_.preferences = settings_.settings;

@@ -12,6 +12,7 @@
     <EnableMsixTooling>false</EnableMsixTooling>
     <CsWinRTComponent>true</CsWinRTComponent>
     <PublishAot>true</PublishAot>
+    <PublishDir>$(MSBuildThisFileDirectory)..\out\charts\$(Configuration)\</PublishDir>
     <SelfContained>true</SelfContained>
     <NativeLib>Shared</NativeLib>
     <CsWinRTWindowsMetadata>10.0.26100.0</CsWinRTWindowsMetadata>

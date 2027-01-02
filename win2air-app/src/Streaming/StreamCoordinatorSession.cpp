@@ -85,9 +85,9 @@ void StreamCoordinator::Cleanup(bool restore_local, bool retain_session) {
   }
   CloseReceiver();
   if (!retain_session) session_.session.reset();
+  applied_volume_.reset();
   {
     std::lock_guard lock(mutex_);
-    snapshot_.applied_volume.reset();
     snapshot_.volume_pending = false;
     snapshot_.presentation_pending = false;
     snapshot_.timing = {};

@@ -124,13 +124,13 @@ void StreamCoordinator::SampleMetrics() {
         revision && revision != volume_observed_revision_) {
       if (percent > 100)
         throw std::runtime_error("Receiver reported an invalid volume");
-      volume_observed_revision_ = revision;
       auto record = registry_.Find(selected_);
       record.muted = percent == 0;
       if (percent) record.volume = double(percent) / 100.0;
       registry_.Update(record);
-      std::lock_guard lock(mutex_);
-      snapshot_.applied_volume = percent;
+      volume_observed_revision_ = revision;
+      applied_volume_ = percent;
+      Publish();
     }
   }
   std::optional<sender_snapshot> protocol;

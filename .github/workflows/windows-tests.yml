@@ -24,18 +24,21 @@ jobs:
       run:
         shell: pwsh
     env:
-      DEPENDENCY_PREFIX: ${{ vars.WIN2AIR_DEPENDENCY_PREFIX }}
+      WIN2AIR_DEPENDENCY_PREFIX: ${{ vars.WIN2AIR_DEPENDENCY_PREFIX }}
     steps:
       - uses: actions/checkout@v4
         with:
           clean: false
       - name: Build sender
-        run: |
-          if (-not $env:DEPENDENCY_PREFIX) { throw 'Set WIN2AIR_DEPENDENCY_PREFIX to the prepared native dependency prefix.' }
-          cmake "-DDEPENDENCY_PREFIX=$env:DEPENDENCY_PREFIX" -P win2air-app/scripts/build-sender.cmake
+        run: cmake -P win2air-app/scripts/build-sender.cmake
       - name: Test sender contracts
         run: ctest --test-dir airplay2-sender-core/out/windows-app-dll -R '^contract\.(target_probe|timed_audio|volume_command|presentation|snapshot)$' --no-tests=error --output-on-failure
       - name: Build console tests
-        run: cmake -DTESTS_ONLY=ON -DCONFIGURATION=${{ matrix.configuration }} "-DDEPENDENCY_PREFIX=$env:DEPENDENCY_PREFIX" -P win2air-app/scripts/build-app.cmake
+        run: cmake -DTESTS_ONLY=ON -DCONFIGURATION=${{ matrix.configuration }} -P win2air-app/scripts/build-app.cmake
       - name: Run offline tests
         run: cmake -DCONFIGURATION=${{ matrix.configuration }} -P win2air-app/tests/run-offline.cmake
+      - name: Check C++ formatting
+        if: matrix.configuration == 'Debug'
+        run: |
+          $files = git ls-files 'win2air-app/src/*.cpp' 'win2air-app/src/*.h' 'win2air-app/tests/*.cpp' 'win2air-app/tests/*.h'
+          clang-format --style=file:win2air-app/.clang-format --dry-run --Werror $files

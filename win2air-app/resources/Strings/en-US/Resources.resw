@@ -211,7 +211,7 @@
   <data name="ChartIntervalMinute" xml:space="preserve"><value>Per minute</value></data>
   <data name="RefreshReceivers"><value>Refresh</value></data>
   <data name="SettingsAboutCategory"><value>About</value></data>
-  <data name="AboutVersion"><value>0.1.1.0</value></data>
+  <data name="AboutVersion"><value>0.1.3.0</value></data>
   <data name="AboutDisclaimerTitle"><value>Disclaimer</value></data>
   <data name="AboutMicrosoft"><value>Win2Air is not affiliated with, sponsored, or endorsed by Microsoft Corporation. Microsoft and Windows are trademarks of the Microsoft group of companies.</value></data>
   <data name="AboutOpenSource"><value>Open source notices</value></data>

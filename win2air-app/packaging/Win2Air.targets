@@ -1,0 +1,57 @@
+<Project>
+  <PropertyGroup>
+    <PriRoot>$(IntDir)Win2AirPri</PriRoot>
+    <PriConfig>$(MSBuildThisFileDirectory)priconfig.xml</PriConfig>
+    <MakePriCommand>&quot;$(Win2AirSdkTools)\makepri.exe&quot; new /pr &quot;$(PriRoot)&quot; /cf &quot;$(PriConfig)&quot; /o</MakePriCommand>
+  </PropertyGroup>
+
+  <Target Name="CollectWin2AirResources">
+    <ItemGroup>
+      <FrameworkPri Include="$(OutDir)*.pri" Exclude="$(OutDir)resources.pri" />
+      <AppStrings Include="$(Win2AirRoot)resources\Strings\**\*.resw" />
+    </ItemGroup>
+    <Error Condition="'@(FrameworkPri)' == ''" Text="Missing WinUI resource indexes in $(OutDir)" />
+    <WriteLinesToFile File="$(IntDir)pri-inputs.txt" Lines="@(FrameworkPri);@(AppStrings)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+  </Target>
+
+  <Target Name="BuildWin2AirResources" AfterTargets="PrepareWin2AirRun" DependsOnTargets="CollectWin2AirResources"
+          Inputs="$(PriConfig);$(IntDir)pri-inputs.txt;@(AppStrings);@(FrameworkPri)" Outputs="$(OutDir)resources.pri;$(IntDir)pri.ready">
+    <RemoveDir Directories="$(PriRoot)" />
+    <Copy SourceFiles="@(FrameworkPri)" DestinationFolder="$(PriRoot)" />
+    <Copy SourceFiles="@(AppStrings)" DestinationFiles="@(AppStrings->'$(PriRoot)\Strings\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Exec Command="$(MakePriCommand) /in Application /of &quot;$(OutDir)resources.pri&quot;" StandardOutputImportance="Low" />
+    <Touch Files="$(IntDir)pri.ready" AlwaysCreate="true" />
+  </Target>
+
+  <Target Name="PackageWin2Air" DependsOnTargets="BuildWin2AirResources">
+    <PropertyGroup>
+      <PackageRoot>$(Win2AirRoot)out\msix\$(Configuration)</PackageRoot>
+      <StoreBuild Condition="'$(ValidateInstall)'!='true' and ('$(MSSTORE_PACKAGE_NAME)'!='' or '$(MSSTORE_PUBLISHER)'!='')">true</StoreBuild>
+      <IndexName>Win2Air.Desktop</IndexName>
+      <IndexName Condition="'$(StoreBuild)'=='true'">$(MSSTORE_PACKAGE_NAME)</IndexName>
+      <CrtDir>$(VCInstallDir)Redist\MSVC\$(VCToolsRedistVersion)\x64\Microsoft.VC145.CRT</CrtDir>
+      <Tests>$(Win2AirRoot)out\tests\$(Configuration)\Win2Air.Tests.exe</Tests>
+      <InstallArg Condition="'$(ValidateInstall)'=='true'">-Install</InstallArg>
+    </PropertyGroup>
+    <Error Condition="'$(StoreBuild)'=='true' and ('$(IndexName)'=='' or '$(MSSTORE_PUBLISHER)'=='' or '$(MSSTORE_PUBLISHER_DISPLAY_NAME)'=='')" Text="Incomplete Microsoft Store package identity." />
+    <Error Condition="!Exists('$(CrtDir)\msvcp140.dll') or !Exists('$(CrtDir)\vcruntime140.dll')" Text="Missing C++ runtime in $(CrtDir)" />
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)Package.appxmanifest" DestinationFiles="$(PackageRoot)\AppxManifest.xml" />
+    <XmlPoke Condition="'$(StoreBuild)'=='true'" XmlInputPath="$(PackageRoot)\AppxManifest.xml" Query="//*[local-name()='Identity']/@Name" Value="$(IndexName)" />
+    <XmlPoke Condition="'$(StoreBuild)'=='true'" XmlInputPath="$(PackageRoot)\AppxManifest.xml" Query="//*[local-name()='Identity']/@Publisher" Value="$(MSSTORE_PUBLISHER)" />
+    <XmlPoke Condition="'$(StoreBuild)'=='true'" XmlInputPath="$(PackageRoot)\AppxManifest.xml" Query="//*[local-name()='PublisherDisplayName']" Value="$(MSSTORE_PUBLISHER_DISPLAY_NAME)" />
+    <Exec Command="$(MakePriCommand) /in &quot;$(IndexName)&quot; /of &quot;$(PackageRoot)\resources.pri&quot;" StandardOutputImportance="Low" />
+
+    <ItemGroup>
+      <PackageFile Include="$(OutDir)**\*"
+        Exclude="$(OutDir)resources.pri;$(OutDir)gui-state\**;$(OutDir)playback-smoke.json;$(OutDir)**\*.pdb;$(OutDir)**\*.ilk;$(OutDir)**\*.lib;$(OutDir)**\*.exp;$(OutDir)onnxruntime.dll;$(OutDir)DirectML.dll;$(OutDir)Microsoft.Windows.AI.MachineLearning.dll" />
+      <PackageFile Include="$(CrtDir)\*.dll;$(PackageRoot)\AppxManifest.xml;$(PackageRoot)\resources.pri" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(PackageRoot)\files.txt" Overwrite="true" Encoding="UTF-8"
+      Lines="[Files];@(PackageFile->'&quot;%(FullPath)&quot; &quot;%(RecursiveDir)%(Filename)%(Extension)&quot;')" />
+    <Exec Command="&quot;$(Tests)&quot; --native-component &quot;$(OutDir)Win2Air.Charts.dll&quot;" />
+    <Exec Command="&quot;$(Tests)&quot; --assets &quot;$(OutDir)Assets&quot;" />
+    <Exec Command="&quot;$(Tests)&quot; --sender-abi &quot;$(OutDir)airplay2_sender.dll&quot;" />
+    <Exec Command="&quot;$(Win2AirSdkTools)\makeappx.exe&quot; pack /f &quot;$(PackageRoot)\files.txt&quot; /p &quot;$(PackageRoot)\Win2Air.msix&quot; /o" StandardOutputImportance="Low" />
+    <Exec Condition="'$(StoreBuild)'!='true'" Command="powershell.exe -NoProfile -ExecutionPolicy Bypass -File &quot;$(Win2AirRoot)scripts\package-validation.ps1&quot; -Configuration $(Configuration) -SdkTools &quot;$(Win2AirSdkTools)&quot; $(InstallArg)" />
+  </Target>
+</Project>

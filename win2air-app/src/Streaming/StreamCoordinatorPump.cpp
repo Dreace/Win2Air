@@ -134,15 +134,11 @@ void StreamCoordinator::Pump() {
       if (recovery_standby_ == StandbyState::standby)
         FlushSource("reconnected-standby");
       session_.last_command = {};
-      std::lock_guard lock(mutex_);
-      snapshot_.applied_volume = EffectiveVolume(registry_.Find(selected_));
+      applied_volume_ = EffectiveVolume(registry_.Find(selected_));
     }
     if (connecting_) {
       was_connected_ = true;
-      {
-        std::lock_guard lock(mutex_);
-        snapshot_.applied_volume = EffectiveVolume(registry_.Find(selected_));
-      }
+      applied_volume_ = EffectiveVolume(registry_.Find(selected_));
       connecting_result_.status = CommandStatus::applied;
       connecting_result_.stage = SessionState::ready;
       session_.last_command = connecting_result_;
@@ -277,10 +273,10 @@ void StreamCoordinator::Pump() {
         idle_disconnected_ = true;
         session_.session->state = SessionState::disconnected;
         session_.session->generation = 0;
+        applied_volume_.reset();
         {
           std::lock_guard lock(mutex_);
           snapshot_.timing = {};
-          snapshot_.applied_volume.reset();
         }
         Publish();
         return;

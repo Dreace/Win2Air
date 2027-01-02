@@ -15,7 +15,7 @@
     <DisableWindowsAppSDKMLAutoInitialize>true</DisableWindowsAppSDKMLAutoInitialize>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
-  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><VCToolsVersion>14.51.36231</VCToolsVersion><CharacterSet>Unicode</CharacterSet><UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries></PropertyGroup>
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet><UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries></PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="$(AppPackages)Microsoft.Windows.SDK.BuildTools.10.0.26100.4654\build\Microsoft.Windows.SDK.BuildTools.props" Condition="Exists('$(AppPackages)Microsoft.Windows.SDK.BuildTools.10.0.26100.4654\build\Microsoft.Windows.SDK.BuildTools.props')" />
   <Import Project="$(AppPackages)Microsoft.Windows.CppWinRT.3.0.260818.1\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('$(AppPackages)Microsoft.Windows.CppWinRT.3.0.260818.1\build\native\Microsoft.Windows.CppWinRT.props')" />
@@ -57,11 +57,9 @@
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ItemGroup><ClCompile Include="..\src\Audio\DeviceManager.cpp" /><ClCompile Include="..\src\Audio\WasapiCapture.cpp" /><ClCompile Include="..\src\Audio\FormatConverter.cpp" /><ClCompile Include="..\src\Audio\AudioClock.cpp" /><ClCompile Include="..\src\Audio\RingBuffer.cpp" /><ClCompile Include="..\src\Audio\LocalPlaybackController.cpp" /><ClCompile Include="..\src\Discovery\DnsSdBrowser.cpp" /><ClCompile Include="..\src\Discovery\ReceiverResolver.cpp" /><ClCompile Include="..\src\Discovery\ReceiverRegistry.cpp" /><ClCompile Include="..\src\Discovery\ProductNames.cpp" /><ClCompile Include="..\src\Streaming\PresentationConfig.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinator.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorAudio.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorCallbacks.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorCommands.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorDiagnostics.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorLatency.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorPump.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorReceivers.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorRecovery.cpp" /><ClCompile Include="..\src\Streaming\StreamCoordinatorSession.cpp" /><ClCompile Include="..\src\UI\ViewModels\PlaybackViewModel.cpp" /><ClCompile Include="..\src\UI\PlaybackPage.cpp" /><ClCompile Include="..\src\UI\PlaybackPageRender.cpp" /><ClCompile Include="..\src\UI\DevicesPage.cpp" /></ItemGroup>
   <ItemDefinitionGroup><Link><AdditionalDependencies>mfplat.lib;mfuuid.lib;wmcodecdspuuid.lib;avrt.lib;propsys.lib;dnsapi.lib;ws2_32.lib;bcrypt.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
-  <Target Name="CopyPlaybackPage" AfterTargets="Build"><Copy SourceFiles="$(MSBuildThisFileDirectory)..\src\UI\PlaybackPage.xaml;$(MSBuildThisFileDirectory)..\src\UI\SessionDeviceCard.xaml;$(MSBuildThisFileDirectory)..\src\UI\DevicesPage.xaml;$(MSBuildThisFileDirectory)..\src\UI\ReceiverCard.xaml" DestinationFolder="$(OutDir)" /></Target>
   <ItemGroup><ClCompile Include="..\src\Streaming\VolumeController.cpp" /><ClCompile Include="..\src\UI\ViewModels\ReceiverViewModel.cpp" /></ItemGroup>
   <ItemGroup><ClCompile Include="..\src\App\Activation.cpp" /><ClCompile Include="..\src\App\SingleInstance.cpp" /><ClCompile Include="..\src\App\StateRestore.cpp" /><ClCompile Include="..\src\Shell\TrayService.cpp" /><ClCompile Include="..\src\Shell\StartupService.cpp" /><ClCompile Include="..\src\UI\ViewModels\TrayViewModel.cpp" /><ClCompile Include="..\src\UI\ViewModels\NavigationViewModel.cpp" /></ItemGroup>
   <ItemDefinitionGroup><ClCompile><PreprocessorDefinitions>WIN2AIR_DESKTOP;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile><Link><AdditionalDependencies>shell32.lib;comctl32.lib;dwmapi.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
-  <Target Name="CopyShellPages" AfterTargets="Build"><Copy SourceFiles="$(MSBuildThisFileDirectory)..\src\UI\MainWindow.xaml;$(MSBuildThisFileDirectory)..\src\UI\TrayFlyout.xaml;$(MSBuildThisFileDirectory)..\src\UI\SettingsPage.xaml" DestinationFolder="$(OutDir)" /></Target>
   <ItemGroup><ClCompile Include="..\src\App\SystemAudioValidation.cpp" /></ItemGroup>
   <ItemGroup><ClCompile Include="..\src\Streaming\ReceiverSession.cpp" /></ItemGroup>
   <ItemDefinitionGroup><Link><AdditionalDependencies>winmm.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
@@ -82,17 +80,11 @@
   <Import Project="$(AppPackages)Microsoft.WindowsAppSDK.WinUI.2.3.9\build\native\Microsoft.WindowsAppSDK.WinUI.targets" Condition="Exists('$(AppPackages)Microsoft.WindowsAppSDK.WinUI.2.3.9\build\native\Microsoft.WindowsAppSDK.WinUI.targets')" />
   <Target Name="ValidateArchitecture" BeforeTargets="PrepareForBuild"><Error Condition="'$(Platform)'!='x64'" Text="Win2Air requires x64." /></Target>
   <ItemGroup><ClCompile Include="..\src\Audio\SilenceDetector.cpp" /><ClCompile Include="..\src\Streaming\LatencyController.cpp" /><ClCompile Include="..\src\UI\StreamingSettings.cpp" /><ClCompile Include="..\src\UI\ViewModels\StreamingViewModel.cpp" /></ItemGroup>
-  <Target Name="CopyStreamingPage" AfterTargets="Build"><Copy SourceFiles="$(MSBuildThisFileDirectory)..\src\UI\StreamingSettings.xaml" DestinationFolder="$(OutDir)" /></Target>
   <ItemGroup><ClCompile Include="..\src\Streaming\ReconnectController.cpp" /><ClCompile Include="..\src\App\PowerNotifications.cpp" /></ItemGroup>
   <ItemDefinitionGroup><Link><AdditionalDependencies>iphlpapi.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
   <ItemGroup><ClCompile Include="..\src\Metrics\MetricsCollector.cpp" /><ClCompile Include="..\src\Metrics\MetricsHistory.cpp" /><ClCompile Include="..\src\Metrics\HealthEvaluator.cpp" /><ClCompile Include="..\src\Diagnostics\DiagnosticsExporter.cpp" /><ClCompile Include="..\src\UI\ViewModels\StatisticsViewModel.cpp" /><ClCompile Include="..\src\UI\StatisticsPage.cpp" /><ClCompile Include="..\src\UI\StatisticsPageRender.cpp" /></ItemGroup>
-  <Target Name="CopyStatisticsPage" AfterTargets="Build"><Copy SourceFiles="$(MSBuildThisFileDirectory)..\src\UI\StatisticsPage.xaml" DestinationFolder="$(OutDir)" /></Target>
   <ItemGroup><ClCompile Include="..\src\UI\SettingsPage.cpp" /><ClCompile Include="..\src\UI\ViewModels\SettingsViewModel.cpp" /></ItemGroup>
-  <Target Name="CopyAppearanceResources" AfterTargets="Build"><Copy SourceFiles="$(MSBuildThisFileDirectory)..\resources\ThemeResources.xaml" DestinationFolder="$(OutDir)" /></Target>
   <ItemGroup><ThirdPartyLicense Include="$(MSBuildThisFileDirectory)..\..\airplay2-sender-core\LICENSES\*.txt" /></ItemGroup>
-  <Target Name="CopyThirdPartyLicenses" AfterTargets="Build"><Copy SourceFiles="@(ThirdPartyLicense)" DestinationFiles="@(ThirdPartyLicense->'$(OutDir)Licenses\%(Filename)%(Extension)')" SkipUnchangedFiles="true" /></Target>
-  <Target Name="CopyMicrosoftLicenseNotices" AfterTargets="Build"><Copy SourceFiles="$(MSBuildThisFileDirectory)..\packages\Microsoft.WindowsAppSDK.2.5.1\license.txt" DestinationFolder="$(OutDir)Licenses\WindowsAppSDK" SkipUnchangedFiles="true" /><Copy SourceFiles="$(MSBuildThisFileDirectory)..\packages\Microsoft.WindowsAppSDK.WinUI.2.3.9\license.txt;$(MSBuildThisFileDirectory)..\packages\Microsoft.WindowsAppSDK.WinUI.2.3.9\NOTICE.txt" DestinationFolder="$(OutDir)Licenses\WinUI" SkipUnchangedFiles="true" /></Target>
-  <Import Project="..\scripts\visual-studio.targets" />
   <ItemGroup><ClCompile Include="..\src\App\SystemMediaSession.cpp" /><ClCompile Include="..\src\App\StorePreview.cpp" /></ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Charts\Win2Air.Charts.csproj">
@@ -106,5 +98,6 @@
     <ApplicationAsset Include="..\resources\Assets\*" />
   </ItemGroup>
   <ItemDefinitionGroup><ResourceCompile><AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)..\resources;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories></ResourceCompile></ItemDefinitionGroup>
-  <Target Name="CopyApplicationAssets" AfterTargets="Build"><Copy SourceFiles="@(ApplicationAsset)" DestinationFolder="$(OutDir)Assets" SkipUnchangedFiles="true" /></Target>
+  <Import Project="..\scripts\visual-studio.targets" />
+  <Import Project="..\packaging\Win2Air.targets" />
 </Project>

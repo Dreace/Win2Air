@@ -44,14 +44,41 @@ void SystemMediaScenario(std::filesystem::path const& root) {
     sent_volumes = peer.applied_volumes.size();
   }
   sample_time += 1000000000;
-  WaitUntil([&] { return coordinator.Snapshot().applied_volume == 37u; },
-            "Receiver volume changes must reach the UI snapshot");
-  auto snapshot = coordinator.Snapshot();
+  PlaybackSnapshot snapshot;
+  auto wait_for_volume = [&](unsigned percent) {
+    WaitUntil(
+        [&] {
+          snapshot = coordinator.Snapshot();
+          return snapshot.applied_volume == percent;
+        },
+        "Receiver volume changes must reach the UI snapshot");
+  };
+  wait_for_volume(37);
   Require(std::abs(snapshot.receivers.front().volume - 0.37) < 0.001,
           "Receiver observations update the same volume shown by playback "
           "and tray");
   Require(std::abs(ProjectTray(snapshot).receiver_volume - 0.37) < 0.001,
           "Tray projection shows the receiver-reported volume");
+  {
+    std::lock_guard lock(peer.mutex);
+    peer.observed_volume = 0;
+    ++peer.observed_volume_revision;
+  }
+  sample_time += 1000000000;
+  wait_for_volume(0);
+  Require(snapshot.receivers.front().muted && ProjectTray(snapshot).muted &&
+              std::abs(snapshot.receivers.front().volume - 0.37) < 0.001,
+          "Receiver mute preserves the last audible volume");
+  {
+    std::lock_guard lock(peer.mutex);
+    peer.observed_volume = 64;
+    ++peer.observed_volume_revision;
+  }
+  sample_time += 1000000000;
+  wait_for_volume(64);
+  Require(!snapshot.receivers.front().muted && !ProjectTray(snapshot).muted &&
+              std::abs(ProjectTray(snapshot).receiver_volume - 0.64) < 0.001,
+          "Receiver unmute publishes the new volume to playback and tray");
   sender_command_completion metadata_reply{};
   metadata_reply.size = sizeof(metadata_reply);
   metadata_reply.version = 1;

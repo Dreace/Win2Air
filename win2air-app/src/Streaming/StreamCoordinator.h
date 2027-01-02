@@ -82,6 +82,7 @@ class StreamCoordinator {
   std::unique_ptr<SystemMediaSession> system_media_;
   std::string logged_metadata_error_;
   uint64_t media_generation_{}, media_revision_{}, volume_observed_revision_{};
+  std::optional<unsigned> applied_volume_;
   std::string metadata_transport_error_;
   SenderBackend& library_;
   SettingsStore store_;
